@@ -1,11 +1,16 @@
 // @vitest-environment node
 /**
- * Smoke test: Rapier (the same 0.19.2 build that @react-three/rapier uses) runs in Node and is
- * deterministic: two identical worlds give bit-identical transforms after the same steps.
- * The app-level face-reading determinism test comes later, once collider data is exported.
+ * Smoke test: Rapier (the build that @react-three/rapier uses; vitest.config.ts aliases it) runs in
+ * Node and is deterministic: two identical worlds give bit-identical transforms after the same steps.
+ * Face reading on top of this is tested in physicsFace.test.ts.
  */
+import { createRequire } from "node:module";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { beforeAll, describe, expect, it } from "vitest";
+
+const r3fRapierPackage = createRequire(import.meta.url)("@react-three/rapier/package.json") as {
+  dependencies: Record<string, string>;
+};
 
 beforeAll(async () => {
   await RAPIER.init();
@@ -47,8 +52,8 @@ const bits = (values: number[]) => {
 };
 
 describe("Rapier in Node", () => {
-  it("uses rapier3d-compat 0.19.2", () => {
-    expect(RAPIER.version()).toBe("0.19.2");
+  it("uses the same rapier3d-compat version as @react-three/rapier", () => {
+    expect(RAPIER.version()).toBe(r3fRapierPackage.dependencies["@dimforge/rapier3d-compat"]);
   });
 
   it("two identical worlds give bit-identical transforms after 600 steps", () => {
