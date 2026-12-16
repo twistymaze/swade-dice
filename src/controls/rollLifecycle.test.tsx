@@ -180,6 +180,8 @@ describe("roll lifecycle in the UI: no partial or stale roll is ever sent", () =
   });
 
   it("fairness tester start while a normal roll runs -> the old roll is cleared and not sent", async () => {
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:rolls");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
     await mountSync();
     act(() => {
       dice().startRoll({ dice: [{ id: "old-1", type: "D8", style: "GALAXY" }] }, { mode: "TRAIT" });
